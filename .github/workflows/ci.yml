@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Cancela execuções antigas do mesmo branch/PR.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Actions fixadas por SHA do commit; o comentário indica a tag correspondente.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Instala dependências
+        run: uv sync --frozen
+
+      - name: Valida o projeto Django
+        run: uv run python manage.py check
+
+      - name: Valida o schema OpenAPI
+        run: uv run python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
+
+      - name: Roda os testes
+        run: uv run pytest
