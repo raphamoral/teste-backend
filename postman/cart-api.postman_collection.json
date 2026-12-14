@@ -1,0 +1,852 @@
+{
+  "info": {
+    "name": "API de Carrinho com Cupons",
+    "description": "Testes do endpoint POST /cart/total. Ajuste a variavel base_url (padrao http://localhost:8000) e rode a colecao inteira pelo Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Sucesso (200)",
+      "item": [
+        {
+          "name": "Caso feliz - exemplo do enunciado com DEZ10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"corpo esperado\", () => pm.expect(pm.response.json()).to.eql({\"subtotal_cents\": 142150, \"discount_cents\": 14215, \"total_cents\": 127935}));",
+                  "pm.test(\"total = subtotal - desconto\", () => { const b = pm.response.json(); pm.expect(b.total_cents).to.eql(b.subtotal_cents - b.discount_cents); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"CAFE-500G\",\n      \"unit_price\": \"R$ 34,90\",\n      \"quantity\": 3\n    },\n    {\n      \"sku\": \"MOEDOR-ELET\",\n      \"unit_price\": \"R$ 1.299,00\",\n      \"quantity\": 1\n    },\n    {\n      \"sku\": \"FILTRO-103\",\n      \"unit_price\": \"8,9\",\n      \"quantity\": 2\n    }\n  ],\n  \"coupon\": \"DEZ10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cupom fixo MENOS25",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"corpo esperado\", () => pm.expect(pm.response.json()).to.eql({\"subtotal_cents\": 20000, \"discount_cents\": 2500, \"total_cents\": 17500}));",
+                  "pm.test(\"total = subtotal - desconto\", () => { const b = pm.response.json(); pm.expect(b.total_cents).to.eql(b.subtotal_cents - b.discount_cents); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 200,00\",\n      \"quantity\": 1\n    }\n  ],\n  \"coupon\": \"MENOS25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sem cupom - desconto 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"corpo esperado\", () => pm.expect(pm.response.json()).to.eql({\"subtotal_cents\": 10000, \"discount_cents\": 0, \"total_cents\": 10000}));",
+                  "pm.test(\"total = subtotal - desconto\", () => { const b = pm.response.json(); pm.expect(b.total_cents).to.eql(b.subtotal_cents - b.discount_cents); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 50,00\",\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Percentual arredonda para baixo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"corpo esperado\", () => pm.expect(pm.response.json()).to.eql({\"subtotal_cents\": 12255, \"discount_cents\": 1225, \"total_cents\": 11030}));",
+                  "pm.test(\"total = subtotal - desconto\", () => { const b = pm.response.json(); pm.expect(b.total_cents).to.eql(b.subtotal_cents - b.discount_cents); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"122,55\",\n      \"quantity\": 1\n    }\n  ],\n  \"coupon\": \"DEZ10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pedido igual ao minimo e aceito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"corpo esperado\", () => pm.expect(pm.response.json()).to.eql({\"subtotal_cents\": 10000, \"discount_cents\": 1000, \"total_cents\": 9000}));",
+                  "pm.test(\"total = subtotal - desconto\", () => { const b = pm.response.json(); pm.expect(b.total_cents).to.eql(b.subtotal_cents - b.discount_cents); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 100,00\",\n      \"quantity\": 1\n    }\n  ],\n  \"coupon\": \"DEZ10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Conversao de preco - milhar e uma casa decimal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"corpo esperado\", () => pm.expect(pm.response.json()).to.eql({\"subtotal_cents\": 131790, \"discount_cents\": 0, \"total_cents\": 131790}));",
+                  "pm.test(\"total = subtotal - desconto\", () => { const b = pm.response.json(); pm.expect(b.total_cents).to.eql(b.subtotal_cents - b.discount_cents); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 1.299,00\",\n      \"quantity\": 1\n    },\n    {\n      \"sku\": \"B\",\n      \"unit_price\": \"8,9\",\n      \"quantity\": 1\n    },\n    {\n      \"sku\": \"C\",\n      \"unit_price\": \"10\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Regras de cupom (404 e 422)",
+      "item": [
+        {
+          "name": "Cupom expirado BLACK50 - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"mensagem menciona expirado\", () => pm.expect(pm.response.json().error).to.include(\"expirado\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 200,00\",\n      \"quantity\": 1\n    }\n  ],\n  \"coupon\": \"BLACK50\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pedido abaixo do minimo - 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"mensagem menciona R$ 100,00\", () => pm.expect(pm.response.json().error).to.include(\"R$ 100,00\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 50,00\",\n      \"quantity\": 1\n    }\n  ],\n  \"coupon\": \"DEZ10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cupom inexistente - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 200,00\",\n      \"quantity\": 1\n    }\n  ],\n  \"coupon\": \"NAOEXISTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entrada invalida (400)",
+      "item": [
+        {
+          "name": "Lista de itens vazia - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quantidade zero - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 10,00\",\n      \"quantity\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quantidade negativa - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"R$ 10,00\",\n      \"quantity\": -1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Preco negativo - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"-5,00\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Preco em formato invalido (ponto decimal) - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"34.90\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Preco nao numerico - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"sku\": \"A\",\n      \"unit_price\": \"dez reais\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "JSON invalido - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro no formato {error: mensagem}\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"error\"); pm.expect(b.error).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{nao e json",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outros",
+      "item": [
+        {
+          "name": "GET em /cart/total nao e permitido - 405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 405\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cart/total",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "total"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Schema OpenAPI disponivel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"documenta /cart/total\", () => pm.expect(pm.response.json().paths).to.have.property(\"/cart/total\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/schema/?format=json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "schema",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Swagger UI disponivel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/docs/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "docs",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nao existe endpoint de debug - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/internal/debug",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "internal",
+                "debug"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
